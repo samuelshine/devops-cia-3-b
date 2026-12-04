@@ -1,4 +1,5 @@
 // Registration-rush load generator, run as a Kubernetes Job inside the cluster.
+// Mix: Pro Show sign-ups, gate checks of passes already issued (signature verify), event listings.
 // Usage: node scripts/rush.js <baseUrl> <seconds> <concurrency>
 const base = process.argv[2] || 'http://festpass';
 const seconds = Number(process.argv[3] || 120);
@@ -6,19 +7,24 @@ const concurrency = Number(process.argv[4] || 20);
 const stopAt = Date.now() + seconds * 1000;
 const stats = { total: 0, byStatus: {}, pods: {}, times: [] };
 let seq = 0;
+const codes = [];
 
 async function worker(id) {
   while (Date.now() < stopAt) {
     const n = ++seq;
     const t0 = Date.now();
     try {
-      const res = n % 4 === 0
+      const pick = n % 4;
+      const res = pick === 0
         ? await fetch(`${base}/api/events`)
+        : pick === 1 && codes.length
+        ? await fetch(`${base}/api/passes/${codes[Math.floor(Math.random() * codes.length)]}`)
         : await fetch(`${base}/api/events/pro-show/register`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: `Rush User ${id}-${n}`, email: `rush${id}.${n}.${Date.now()}@students.kld.edu`, regNo: String(2500000 + (n % 99999)) }),
           });
-      await res.arrayBuffer();
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 201 && codes.length < 500) codes.push(body.code);
       stats.byStatus[res.status] = (stats.byStatus[res.status] || 0) + 1;
       const pod = res.headers.get('x-served-by') || '?';
       stats.pods[pod] = (stats.pods[pod] || 0) + 1;

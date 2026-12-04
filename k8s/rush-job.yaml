@@ -1,0 +1,19 @@
+# Registration rush: 60 concurrent clients for 4 minutes against the FestPass Service.
+# Started with scripts/rush.sh, which fills in the image currently deployed.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rush
+  namespace: festpass
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: rush
+          image: IMAGE
+          command: ["node", "scripts/rush.js", "http://festpass:8096", "240", "60"]
+          resources:
+            requests: { cpu: 200m, memory: 128Mi }
