@@ -87,6 +87,15 @@ button { font-family: inherit; cursor: pointer; }
 .btn:disabled { background: var(--paper-2); color: var(--ink-2); box-shadow: none; cursor: not-allowed; }
 .btn.ghost { background: #fff; color: var(--ink); }
 
+/* ---------- v1.1: almost-full badge and pass finder ---------- */
+.hot-badge { font-family: var(--mono); font-size: 11px; font-weight: 600; background: var(--saffron); border: 1.5px solid var(--ink); padding: 1px 7px; margin-left: 8px; }
+.meter i.low { background: var(--coral); }
+.finder { display: flex; gap: 12px; max-width: 560px; }
+.finder input { font-family: var(--mono); font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase; }
+#found { margin-top: 20px; max-width: 640px; }
+.verdict { font-family: var(--mono); font-size: 13px; margin-top: 10px; }
+.verdict.good { color: var(--teal); } .verdict.bad { color: #b42318; }
+
 /* ---------- modal + e-pass ---------- */
 .overlay { position: fixed; inset: 0; background: rgba(22, 20, 15, 0.55); display: none; align-items: center; justify-content: center; z-index: 20; }
 .overlay.open { display: flex; }

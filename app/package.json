@@ -1,6 +1,6 @@
 {
   "name": "festpass",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "FestPass: registration and e-pass platform for a university fest",
   "main": "src/server.js",
   "scripts": {

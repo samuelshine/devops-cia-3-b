@@ -45,6 +45,7 @@ function renderGrid() {
   $('#grid').innerHTML = list.map((e) => {
     const w = when(e.starts_at);
     const pct = Math.round((e.seatsLeft / e.capacity) * 100);
+    const low = e.seatsLeft > 0 && pct <= 25;
     return `<article class="ticket">
       <div class="top">
         <div class="when"><span>${w.day} · ${w.time}</span><span class="cat" style="background:${CAT_COLORS[e.category] || '#16140f'}">${esc(e.category)}</span></div>
@@ -53,8 +54,8 @@ function renderGrid() {
       <div class="body">
         <div class="venue">${esc(e.venue)}</div>
         <p class="blurb">${esc(e.blurb)}</p>
-        <div class="meter"><i style="width:${pct}%"></i></div>
-        <div class="seats"><span>${e.seatsLeft} of ${e.capacity} seats left</span><span>${pct}%</span></div>
+        <div class="meter"><i class="${low ? 'low' : ''}" style="width:${pct}%"></i></div>
+        <div class="seats"><span>${e.seatsLeft} of ${e.capacity} seats left${low ? '<span class="hot-badge">ALMOST FULL</span>' : ''}</span><span>${pct}%</span></div>
         <button class="btn" data-id="${esc(e.id)}" ${e.seatsLeft === 0 ? 'disabled' : ''}>${e.seatsLeft === 0 ? 'Sold out' : 'Register'}</button>
       </div>
     </article>`;
@@ -128,6 +129,18 @@ function showPass(p) {
     <div class="row"><button class="btn" id="done">Done</button></div>`;
   $('#done').onclick = closeModal;
 }
+
+$('#finder').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const code = $('#code').value.trim();
+  if (!code) return;
+  const r = await fetch(`/api/passes/${encodeURIComponent(code)}`);
+  const p = await r.json();
+  if (!r.ok) { $('#found').innerHTML = `<div class="verdict bad">✗ ${esc(p.error)}</div>`; return; }
+  $('#found').innerHTML = passHtml(p) + (p.valid
+    ? '<div class="verdict good">✓ signature valid · this pass will scan at the gate</div>'
+    : '<div class="verdict bad">✗ signature does not match · pass has been tampered with</div>');
+};
 
 function closeModal() { $('#overlay').classList.remove('open'); }
 $('#overlay').onclick = (e) => { if (e.target.id === 'overlay') closeModal(); };

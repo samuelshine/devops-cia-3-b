@@ -111,6 +111,18 @@ app.post('/api/events/:id/register', h(async (req, res) => {
   }
 }));
 
+// Gate check: look up a pass and verify its signature (v1.1.0)
+app.get('/api/passes/:code', h(async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT r.*, e.title AS event, e.venue, e.starts_at FROM registrations r
+     JOIN events e ON e.id = r.event_id WHERE r.code = $1`, [req.params.code.trim().toUpperCase()]);
+  if (!rows[0]) return res.status(404).json({ error: 'no pass with that code' });
+  const valid = passes.verifyPass(rows[0], cfg.signingKey, cfg.signRounds);
+  const pass = { ...rows[0] };
+  delete pass.signature;
+  res.json({ ...pass, valid });
+}));
+
 // ---------- ops API (admin token from the Kubernetes Secret) ----------
 const admin = (req, res, next) =>
   req.get('X-Admin-Token') === cfg.adminToken ? next() : res.status(401).json({ error: 'admin token required' });

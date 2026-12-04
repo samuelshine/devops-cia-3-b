@@ -11,6 +11,7 @@
     <a class="brand" href="/"><span class="stub"></span>FESTPASS</a>
     <nav>
       <a href="#events" class="on">Events</a>
+      <a href="#find">Find my pass</a>
       <a href="/ops">Ops</a>
       <span class="chip" id="ver">v…</span>
     </nav>
@@ -35,6 +36,15 @@
       <div class="filters" id="filters"></div>
     </div>
     <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="section" id="find">
+    <div class="section-head"><h2>Find my pass</h2><span class="kicker">Lost the tab? Enter your pass code.</span></div>
+    <form class="finder" id="finder">
+      <input id="code" placeholder="KLD-XXXX-XXXX" autocomplete="off" spellcheck="false">
+      <button class="btn" type="submit">Look up</button>
+    </form>
+    <div id="found"></div>
   </section>
 
   <div class="overlay" id="overlay">

@@ -34,3 +34,9 @@ test('registration needs a name, an email and a 7-digit register number', () => 
 test('emails are stored in lower case', () => {
   assert.equal(p.validateRegistration({ name: 'Sam', email: 'Sam@KLD.edu', regNo: '2547149' }).value.email, 'sam@kld.edu');
 });
+
+test('a pass signed with a different key does not verify', () => {
+  const pass = { code: 'KLD-WXYZ-2345', event_id: 'quiz-bowl', email: 'q@kld.edu' };
+  pass.signature = p.signPass(pass.code, pass.event_id, pass.email, 'real-key', 1000);
+  assert.equal(p.verifyPass(pass, 'other-key', 1000), false);
+});
