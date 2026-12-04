@@ -36,7 +36,8 @@
      },
      "expr": "sum(up{job=\"festpass\",namespace=\"festpass\"}) or vector(0)",
      "legendFormat": "",
-     "refId": "A"
+     "refId": "A",
+     "instant": true
     }
    ],
    "fieldConfig": {
@@ -97,7 +98,8 @@
      },
      "expr": "count by (version) (festpass_build_info{namespace=\"festpass\"})",
      "legendFormat": "{{version}}",
-     "refId": "A"
+     "refId": "A",
+     "instant": true
     }
    ],
    "fieldConfig": {
@@ -150,7 +152,8 @@
      },
      "expr": "sum(rate(festpass_http_requests_total{namespace=\"festpass\"}[1m]))",
      "legendFormat": "",
-     "refId": "A"
+     "refId": "A",
+     "instant": true
     }
    ],
    "fieldConfig": {
@@ -204,7 +207,8 @@
      },
      "expr": "(max(festpass:error_ratio:rate1m)) or vector(0)",
      "legendFormat": "",
-     "refId": "A"
+     "refId": "A",
+     "instant": true
     }
    ],
    "fieldConfig": {
@@ -262,7 +266,8 @@
      },
      "expr": "max(festpass:latency_p95:rate1m) or vector(0)",
      "legendFormat": "",
-     "refId": "A"
+     "refId": "A",
+     "instant": true
     }
    ],
    "fieldConfig": {
@@ -320,7 +325,8 @@
      },
      "expr": "sum(max by (event) (festpass_event_capacity{namespace=\"festpass\"}) - max by (event) (festpass_seats_remaining{namespace=\"festpass\"}))",
      "legendFormat": "",
-     "refId": "A"
+     "refId": "A",
+     "instant": true
     }
    ],
    "fieldConfig": {
@@ -373,7 +379,8 @@
      },
      "expr": "count(ALERTS{alertstate=\"firing\",namespace=\"festpass\"}) or vector(0)",
      "legendFormat": "",
-     "refId": "A"
+     "refId": "A",
+     "instant": true
     }
    ],
    "fieldConfig": {

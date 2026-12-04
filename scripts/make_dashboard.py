@@ -7,7 +7,7 @@ def panel(kind, title, x, y, w, h, targets, unit=None, thresholds=None, extra=No
     p = {'id': pid, 'type': kind, 'title': title, 'datasource': DS, 'gridPos': {'x': x, 'y': y, 'w': w, 'h': h},
          'targets': [{'datasource': DS, 'expr': e, 'legendFormat': l, 'refId': chr(65 + i),
                       **({'instant': True, 'format': 'table'} if kind == 'table' else {}),
-                      **({'instant': True} if kind == 'bargauge' else {})}
+                      **({'instant': True} if kind in ('bargauge', 'stat') else {})}
                      for i, (e, l) in enumerate(targets)],
          'fieldConfig': {'defaults': {}, 'overrides': []}, 'options': {}}
     d = p['fieldConfig']['defaults']
