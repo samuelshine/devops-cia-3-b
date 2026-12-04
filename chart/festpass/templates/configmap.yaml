@@ -7,3 +7,4 @@ data:
   FEST_NAME: {{ .Values.fest.name | quote }}
   FEST_DATES: {{ .Values.fest.dates | quote }}
   PASS_SIGN_ROUNDS: {{ .Values.fest.signRounds | quote }}
+  GATE_API_URL: {{ .Values.gate.apiUrl | quote }}

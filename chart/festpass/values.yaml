@@ -16,6 +16,11 @@ fest:
 #     --from-literal=db-password=... --from-literal=signing-key=... --from-literal=admin-token=...
 existingSecret: festpass-secrets
 
+# Gate scanner service that receives every new pass (required from app 1.2.0).
+# This cluster has no venue scanner, so the app's own stand-in endpoint is used.
+gate:
+  apiUrl: http://festpass:8096/api/gate
+
 service:
   type: LoadBalancer
   port: 8096
