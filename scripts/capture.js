@@ -1,6 +1,6 @@
 // Browser screenshot helper (puppeteer-core + the system Chrome).
 // node capture.js <url> <out.png> [--w 1440] [--h 900] [--full] [--wait 1500]
-//        [--js "async page code run in the page"] [--before "url to visit first"] [--auth user:pass]
+//        [--js "async page code run in the page"] [--before "url to visit first"] [--auth user:pass] [--basic user:pass]
 const path = require('path');
 const puppeteer = require(process.env.PUPPETEER_PATH || 'puppeteer-core');
 
@@ -20,6 +20,7 @@ const flag = (k) => args.includes(`--${k}`);
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
   const auth = opt('auth');
   if (auth) { const [username, password] = auth.split(':'); await page.authenticate({ username, password }); }
+  if (opt('basic')) await page.setExtraHTTPHeaders({ Authorization: 'Basic ' + Buffer.from(opt('basic')).toString('base64') });
   if (opt('before')) await page.goto(opt('before'), { waitUntil: 'networkidle2' });
   await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
   await new Promise((r) => setTimeout(r, Number(opt('wait', 1500))));

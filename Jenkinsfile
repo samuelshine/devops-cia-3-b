@@ -88,6 +88,7 @@ pipeline {
       steps {
         withCredentials([file(credentialsId: 'festpass-kubeconfig', variable: 'KUBECONFIG')]) {
           sh '''
+            set +x
             # ask Prometheus (through the API server proxy) how many pods report the new version
             q() { kubectl get --raw "$PROM?query=$(node -p 'encodeURIComponent(process.argv[1])' "$1")" \
                   | node -e 'const r=JSON.parse(require("fs").readFileSync(0)).data.result; console.log(r.length ? r[0].value[1] : 0)'; }

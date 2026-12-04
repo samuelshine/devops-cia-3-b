@@ -32,20 +32,20 @@ def panel(kind, title, x, y, w, h, targets, unit=None, thresholds=None, extra=No
     return p
 
 NS = 'namespace="festpass"'
-ERR = 'festpass:error_ratio:rate1m'
+ERR = 'max(festpass:error_ratio:rate1m)'
 G, R, O, B = 'green', 'red', 'orange', 'blue'
 panels = [
   panel('stat', 'Pods up', 0, 0, 3, 4, [(f'sum(up{{job="festpass",{NS}}}) or vector(0)', '')], thresholds=[(None, R), (1, O), (2, G)]),
   panel('stat', 'Version live', 3, 0, 4, 4, [(f'count by (version) (festpass_build_info{{{NS}}})', '{{version}}')], thresholds=[(None, B)],
         extra={'names': True}),
-  panel('stat', 'Requests / sec', 7, 0, 3, 4, [(f'sum(rate(festpass_http_requests_total{{{NS}}}[1m]))', '')], unit='reqps', thresholds=[(None, B)]),
+  panel('stat', 'Req / sec', 7, 0, 3, 4, [(f'sum(rate(festpass_http_requests_total{{{NS}}}[1m]))', '')], unit='reqps', thresholds=[(None, B)]),
   panel('stat', 'Error rate', 10, 0, 3, 4, [(f'({ERR}) or vector(0)', '')], unit='percentunit', thresholds=[(None, G), (0.05, R)]),
-  panel('stat', 'p95 latency', 13, 0, 3, 4, [('(festpass:latency_p95:rate1m) or vector(0)', '')], unit='s', thresholds=[(None, G), (0.5, O)]),
+  panel('stat', 'p95', 13, 0, 3, 4, [('max(festpass:latency_p95:rate1m) or vector(0)', '')], unit='s', thresholds=[(None, G), (0.5, O)]),
   panel('stat', 'Passes issued', 16, 0, 4, 4, [(f'sum(max by (event) (festpass_event_capacity{{{NS}}}) - max by (event) (festpass_seats_remaining{{{NS}}}))', '')], thresholds=[(None, '#ff5a36')]),
   panel('stat', 'Firing alerts', 20, 0, 4, 4, [(f'count(ALERTS{{alertstate="firing",{NS}}}) or vector(0)', '')], thresholds=[(None, G), (1, R)]),
 
   panel('timeseries', 'Requests / sec by status', 0, 4, 12, 8, [(f'sum by (status) (rate(festpass_http_requests_total{{{NS}}}[1m]))', '{{status}}')], unit='reqps', stack=True),
-  panel('timeseries', 'Error rate (alert at 5%)', 12, 4, 12, 8, [(f'({ERR}) or vector(0)', 'error rate')], unit='percentunit', thresholds=[(None, G), (0.05, R)], axis={'min': 0, 'softMax': 0.1}),
+  panel('timeseries', 'Error rate (alert at 5%)', 12, 4, 12, 8, [(f'({ERR}) or vector(0)', 'error rate')], unit='percentunit', thresholds=[(None, G), (0.05, R)], axis={'min': 0, 'max': 0.5}),
 
   panel('timeseries', 'Latency percentiles (alert at 500 ms)', 0, 12, 12, 8,
         [(f'histogram_quantile({q}, sum by (le) (rate(festpass_http_request_duration_seconds_bucket{{{NS}}}[1m])))', f'p{int(q*100)}') for q in (0.5, 0.95, 0.99)],
