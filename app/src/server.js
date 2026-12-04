@@ -156,6 +156,13 @@ app.get('/api/ops', admin, h(async (req, res) => {
     pod: cfg.podName, node: cfg.nodeName, version: cfg.version });
 }));
 
+// Pass list for gate scanners to preload before the doors open (codes only).
+app.get('/api/ops/passes', admin, h(async (req, res) => {
+  const { rows } = await pool.query('SELECT code FROM registrations WHERE event_id = $1 ORDER BY id LIMIT 1000',
+    [req.query.event || 'pro-show']);
+  res.json(rows.map((r) => r.code));
+}));
+
 app.post('/api/ops/chaos', admin, h(async (req, res) => {
   const next = {
     errorRate: Math.min(1, Math.max(0, Number(req.body.errorRate) || 0)),

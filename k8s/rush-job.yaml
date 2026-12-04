@@ -15,5 +15,8 @@ spec:
         - name: rush
           image: IMAGE
           command: ["node", "scripts/rush.js", "http://festpass:8096", "240", "60"]
+          env:
+            - name: ADMIN_TOKEN
+              valueFrom: { secretKeyRef: { name: festpass-secrets, key: admin-token } }
           resources:
             requests: { cpu: 200m, memory: 128Mi }
