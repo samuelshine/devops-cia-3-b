@@ -22,7 +22,7 @@ function verifyPass(pass, key, rounds = 20000) {
 }
 
 function seatsLeft(capacity, registered) {
-  return Math.max(0, capacity - registered);
+  return capacity - registered;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
