@@ -1,0 +1,38 @@
+# Values for prometheus-community/kube-prometheus-stack on Docker Desktop Kubernetes.
+# Install:
+#   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+#     -n monitoring --create-namespace -f monitoring/kube-prometheus-stack.yaml \
+#     --set grafana.adminPassword=$GRAFANA_PASSWORD --wait
+
+# Control-plane components on Docker Desktop are not reachable for scraping; skip them
+# so they do not show up as false "down" targets and alerts.
+kubeEtcd: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeProxy: { enabled: false }
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 3d
+    # pick up ServiceMonitors and PrometheusRules from every namespace, not only this release
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+
+alertmanager:
+  alertmanagerSpec:
+    # load AlertmanagerConfig objects from any namespace (FestPass ships its own)
+    alertmanagerConfigSelector: {}
+    alertmanagerConfigNamespaceSelector: {}
+
+grafana:
+  defaultDashboardsTimezone: browser
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL

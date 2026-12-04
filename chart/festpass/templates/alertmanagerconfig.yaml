@@ -1,0 +1,21 @@
+{{- if .Values.monitoring.alertRouting }}
+# The app owns its alert routing: Alertmanager posts FestPass alerts to the app's webhook,
+# which shows them on the ops page. The operator scopes this to namespace="festpass".
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: festpass
+  labels: {{- include "festpass.labels" . | nindent 4 }}
+spec:
+  route:
+    receiver: festpass-ops
+    groupBy: [alertname]
+    groupWait: 10s
+    groupInterval: 30s
+    repeatInterval: 10m
+  receivers:
+    - name: festpass-ops
+      webhookConfigs:
+        - url: http://festpass.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}/api/alerts/webhook
+          sendResolved: true
+{{- end }}

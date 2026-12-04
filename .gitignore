@@ -1,0 +1,4 @@
+node_modules/
+jenkins/secrets/
+*.log
+.DS_Store

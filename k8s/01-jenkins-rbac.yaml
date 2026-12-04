@@ -1,0 +1,67 @@
+# Jenkins deploys with its own ServiceAccount, limited to the festpass namespace,
+# plus read access to the Prometheus API through the API server proxy.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jenkins-deployer
+  namespace: festpass
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: jenkins-deployer-token
+  namespace: festpass
+  annotations:
+    kubernetes.io/service-account.name: jenkins-deployer
+type: kubernetes.io/service-account-token
+---
+# the built-in "admin" ClusterRole, granted only inside festpass
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jenkins-deployer-admin
+  namespace: festpass
+subjects:
+  - { kind: ServiceAccount, name: jenkins-deployer, namespace: festpass }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: admin }
+---
+# the chart also ships monitoring objects (Prometheus Operator CRDs)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: festpass-monitoring-objects
+  namespace: festpass
+rules:
+  - apiGroups: [monitoring.coreos.com]
+    resources: [servicemonitors, prometheusrules, alertmanagerconfigs]
+    verbs: [get, list, watch, create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jenkins-deployer-monitoring-objects
+  namespace: festpass
+subjects:
+  - { kind: ServiceAccount, name: jenkins-deployer, namespace: festpass }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: festpass-monitoring-objects }
+---
+# lets the pipeline query Prometheus after a deploy, and nothing else in monitoring
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: prometheus-query
+  namespace: monitoring
+rules:
+  - apiGroups: [""]
+    resources: [services/proxy]
+    resourceNames: ["http:monitoring-kube-prometheus-prometheus:9090"]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jenkins-deployer-prometheus-query
+  namespace: monitoring
+subjects:
+  - { kind: ServiceAccount, name: jenkins-deployer, namespace: festpass }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: prometheus-query }

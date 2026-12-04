@@ -1,0 +1,5 @@
+FestPass {{ .Values.image.tag }} is deployed in namespace {{ .Release.Namespace }}.
+
+  App:      http://localhost:{{ .Values.service.port }}
+  Ops page: http://localhost:{{ .Values.service.port }}/ops  (admin token in Secret {{ .Values.existingSecret }})
+  Test:     helm test {{ .Release.Name }} -n {{ .Release.Namespace }}

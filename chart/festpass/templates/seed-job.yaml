@@ -1,0 +1,21 @@
+# Helm hook: runs after every install/upgrade, creates the schema and loads the events (idempotent).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: festpass-seed
+  labels: {{- include "festpass.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 180
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: seed
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command: ["node", "scripts/seed.js"]
+          env: {{- include "festpass.dbEnv" . | nindent 12 }}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FestPass · Kaleidoscope 2027</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/"><span class="stub"></span>FESTPASS</a>
+    <nav>
+      <a href="#events" class="on">Events</a>
+      <a href="/ops">Ops</a>
+      <span class="chip" id="ver">v…</span>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="kicker" id="dates">Inter-college cultural &amp; tech fest</div>
+      <h1 id="fest">Kaleidoscope <span>2027</span></h1>
+      <p>Three days, eight events, one pass per event. Register before seats run out and show the pass code at the gate.</p>
+    </div>
+    <div class="tiles">
+      <div class="tile"><small>Events</small><b id="t-events">–</b></div>
+      <div class="tile"><small>Passes issued</small><b id="t-passes">–</b></div>
+      <div class="tile hot"><small>Seats left</small><b id="t-seats">–</b></div>
+    </div>
+  </section>
+
+  <section class="section" id="events">
+    <div class="section-head">
+      <h2>Events</h2>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <footer>
+    <span>Kaleidoscope 2027 · FestPass</span>
+    <span id="served">served by …</span>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

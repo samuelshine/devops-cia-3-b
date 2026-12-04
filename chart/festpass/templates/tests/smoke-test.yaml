@@ -1,0 +1,25 @@
+# helm test: checks the Service answers, the events are loaded and metrics are exposed.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: festpass-smoke-test
+  labels: {{- include "festpass.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  restartPolicy: Never
+  containers:
+    - name: smoke
+      image: curlimages/curl:8.11.1
+      command: ["sh", "-c"]
+      args:
+        - |
+          set -e
+          URL=http://festpass:{{ .Values.service.port }}
+          echo "readyz:  $(curl -fsS $URL/readyz)"
+          N=$(curl -fsS $URL/api/events | grep -o '"id"' | wc -l)
+          echo "events:  $N"; [ "$N" -ge 8 ]
+          V=$(curl -fsS $URL/api/info | sed 's/.*"version":"\([^"]*\)".*/\1/')
+          echo "version: $V"; [ "$V" = "{{ .Values.image.tag }}" ]
+          curl -fsS $URL/metrics | grep -q festpass_build_info && echo "metrics: ok"

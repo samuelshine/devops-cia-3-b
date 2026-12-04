@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: festpass-db
+  labels: {{- include "festpass.labels" . | nindent 4 }}
+spec:
+  selector: { app.kubernetes.io/name: festpass, app.kubernetes.io/component: db }
+  ports:
+    - { name: postgres, port: 5432 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: festpass-db
+  labels: {{- include "festpass.labels" . | nindent 4 }}
+spec:
+  serviceName: festpass-db
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: festpass, app.kubernetes.io/component: db }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: festpass, app.kubernetes.io/component: db }
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          ports: [{ name: postgres, containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_DB, value: {{ .Values.postgres.database }} }
+            - { name: POSTGRES_USER, value: {{ .Values.postgres.user }} }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Values.existingSecret }}, key: db-password } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "{{ .Values.postgres.user }}"] }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: {{ .Values.postgres.storage }} } }

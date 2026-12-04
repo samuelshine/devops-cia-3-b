@@ -1,0 +1,51 @@
+{{- if .Values.monitoring.rules }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: festpass
+  labels: {{- include "festpass.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: festpass.recording
+      rules:
+        - record: festpass:error_ratio:rate1m
+          expr: sum(rate(festpass_http_requests_total{namespace="festpass",status=~"5.."}[1m])) / sum(rate(festpass_http_requests_total{namespace="festpass"}[1m]))
+        - record: festpass:latency_p95:rate1m
+          expr: histogram_quantile(0.95, sum by (le) (rate(festpass_http_request_duration_seconds_bucket{namespace="festpass"}[1m])))
+    - name: festpass.alerts
+      rules:
+        - alert: FestPassDown
+          expr: sum(up{job="festpass",namespace="festpass"}) == 0 or absent(up{job="festpass",namespace="festpass"})
+          for: 1m
+          labels: { severity: critical, namespace: festpass }
+          annotations:
+            summary: No FestPass pod is answering Prometheus scrapes.
+        - alert: FestPassHighErrorRate
+          expr: festpass:error_ratio:rate1m > 0.05
+          for: 1m
+          labels: { severity: critical, namespace: festpass }
+          annotations:
+            summary: '{{`{{ $value | humanizePercentage }}`}} of FestPass requests are failing (limit 5%).'
+        - alert: FestPassHighLatency
+          expr: festpass:latency_p95:rate1m > 0.5
+          for: 1m
+          labels: { severity: warning, namespace: festpass }
+          annotations:
+            summary: 'FestPass p95 latency is {{`{{ $value | humanizeDuration }}`}} (limit 500ms).'
+        - alert: FestPassPodRestarting
+          expr: sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace="festpass",container="festpass"}[5m])) >= 2
+          labels: { severity: warning, namespace: festpass }
+          annotations:
+            summary: 'Pod {{`{{ $labels.pod }}`}} restarted {{`{{ $value | printf "%.0f" }}`}} times in 5 minutes.'
+        - alert: FestPassScaledToMax
+          expr: kube_horizontalpodautoscaler_status_current_replicas{namespace="festpass",horizontalpodautoscaler="festpass"} >= on (namespace, horizontalpodautoscaler) kube_horizontalpodautoscaler_spec_max_replicas
+          for: 1m
+          labels: { severity: warning, namespace: festpass }
+          annotations:
+            summary: The autoscaler is at its maximum replica count; more traffic will queue.
+        - alert: FestPassEventAlmostFull
+          expr: max by (event) (festpass_seats_remaining{namespace="festpass"}) / max by (event) (festpass_event_capacity{namespace="festpass"}) < 0.1
+          labels: { severity: info, namespace: festpass }
+          annotations:
+            summary: 'Event {{`{{ $labels.event }}`}} has under 10% of its seats left.'
+{{- end }}

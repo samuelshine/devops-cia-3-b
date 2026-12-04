@@ -1,0 +1,50 @@
+# Image is built and pushed by Jenkins; the pipeline sets image.tag on every deploy.
+image:
+  repository: localhost:5001/festpass
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+fest:
+  name: Kaleidoscope 2027
+  dates: 12-14 Feb 2027
+  signRounds: 20000
+
+# Created once by the cluster admin, never committed:
+#   kubectl -n festpass create secret generic festpass-secrets \
+#     --from-literal=db-password=... --from-literal=signing-key=... --from-literal=admin-token=...
+existingSecret: festpass-secrets
+
+service:
+  type: LoadBalancer
+  port: 8096
+
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits:   { cpu: 500m, memory: 256Mi }
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPU: 60
+
+podDisruptionBudget:
+  minAvailable: 1
+
+postgres:
+  image: postgres:16-alpine
+  storage: 1Gi
+  database: festpass
+  user: festpass
+
+summaryJob:
+  schedule: "*/2 * * * *"
+
+monitoring:
+  serviceMonitor: true
+  scrapeInterval: 15s
+  rules: true
+  alertRouting: true
+  dashboard: true
