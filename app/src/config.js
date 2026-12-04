@@ -1,7 +1,7 @@
 // Reads settings from the environment (ConfigMap + Secret in Kubernetes).
 // A missing required value stops the process, so a bad release fails its probes
 // instead of running half-configured.
-const REQUIRED = ['DATABASE_URL', 'PASS_SIGNING_KEY', 'ADMIN_TOKEN'];
+const REQUIRED = ['DATABASE_URL', 'PASS_SIGNING_KEY', 'ADMIN_TOKEN', 'GATE_API_URL'];
 
 function loadConfig(env = process.env) {
   const missing = REQUIRED.filter((k) => !env[k]);
@@ -18,6 +18,7 @@ function loadConfig(env = process.env) {
     databaseUrl: env.DATABASE_URL,
     signingKey: env.PASS_SIGNING_KEY,
     adminToken: env.ADMIN_TOKEN,
+    gateApiUrl: env.GATE_API_URL,
     signRounds: Number(env.PASS_SIGN_ROUNDS || 20000),
     podName: env.POD_NAME || require('os').hostname(),
     nodeName: env.NODE_NAME || 'local',

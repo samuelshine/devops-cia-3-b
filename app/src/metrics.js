@@ -27,6 +27,10 @@ function makeMetrics(pool, cfg) {
       name: 'festpass_alert_notifications_total', help: 'Alertmanager notifications received by the webhook',
       labelNames: ['alertname', 'status'], registers: [register],
     }),
+    gateSync: new client.Counter({
+      name: 'festpass_gate_sync_total', help: 'Passes pushed to the gate scanner service, by result',
+      labelNames: ['result'], registers: [register],
+    }),
     chaosErrorRate: new client.Gauge({ name: 'festpass_chaos_error_rate', help: 'Injected error ratio (0-1)', registers: [register] }),
     chaosDelay: new client.Gauge({ name: 'festpass_chaos_delay_ms', help: 'Injected delay in ms', registers: [register] }),
   };

@@ -50,12 +50,30 @@ app.use('/api', (req, res, next) => {
     metrics.httpRequests.inc({ method: req.method, route, status: res.statusCode });
   });
   res.set('X-Served-By', cfg.podName);
-  if (req.path.startsWith('/ops') || req.path.startsWith('/alerts') || req.path === '/info') return next();
+  if (req.path.startsWith('/ops') || req.path.startsWith('/alerts') || req.path.startsWith('/gate') || req.path === '/info') return next();
   const delay = chaos.delayMs ? chaos.delayMs * (0.5 + Math.random()) : 0;
   setTimeout(() => {
     if (Math.random() < chaos.errorRate) return res.status(500).json({ error: 'Injected failure (chaos mode)' });
     next();
   }, delay);
+});
+
+// ---------- gate scanner sync (v1.2.0) ----------
+// Each new pass is pushed to the gate scanner service so entry works offline at the gate.
+// Fire and forget: a slow gate service must never block registration.
+function syncToGate(pass) {
+  fetch(`${cfg.gateApiUrl}/passes`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(pass), signal: AbortSignal.timeout(2000),
+  }).then((r) => metrics.gateSync.inc({ result: r.ok ? 'ok' : 'error' }))
+    .catch(() => metrics.gateSync.inc({ result: 'error' }));
+}
+
+// Stand-in gate scanner API used on this cluster (the real one runs at the venue).
+const gateSeen = new Set();
+app.post('/api/gate/passes', (req, res) => {
+  gateSeen.add(req.body.code);
+  res.status(202).json({ accepted: req.body.code, known: gateSeen.size });
 });
 
 // ---------- public API ----------
@@ -98,6 +116,7 @@ app.post('/api/events/:id/register', h(async (req, res) => {
     await c.query('COMMIT');
     metrics.registrations.inc({ event: req.params.id });
     log('pass issued', { event: req.params.id, code });
+    syncToGate({ code, eventId: req.params.id, regNo: v.value.regNo });
     res.status(201).json({ ...rows[0], event: ev.rows[0].title, eventId: req.params.id });
   } catch (err) {
     await c.query('ROLLBACK').catch(() => {});
